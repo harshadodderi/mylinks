@@ -188,6 +188,13 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 2px; box-s
 .catrow:hover .pk, .catrow:focus-visible .pk { transition: color .18s .05s; }
 .catrow:hover .ct, .catrow:focus-visible .ct { transition: color .18s .13s; }
 .catrow:hover .ar, .catrow:focus-visible .ar { transition: transform .45s .1s var(--ease-out), opacity .2s .1s; }
+.mirrors { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 18px 30px; }
+.mg h3 { margin: 0 0 8px; font: 500 10.5px/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.mg ul { list-style: none; margin: 0; padding: 0; }
+.mg li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.mg a { font-weight: 550; overflow-wrap: anywhere; }
+.mg a:hover { color: var(--accent-text); }
+.mg li span { font: 11px var(--f-mono); color: var(--faint); }
 .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 0 30px; }
 .pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; padding: 13px 0 14px; border-top: 1px solid var(--line); }
 .pick.enter { animation: rise .7s var(--ease-out) both; animation-delay: calc(var(--i) * 35ms); }
@@ -590,6 +597,16 @@ html.vt-theme::view-transition-old(root), html.vt-theme::view-transition-new(roo
 const RAW = 'https://raw.githubusercontent.com/fmhy/edit/main/docs/';
 const SOURCE_URL = 'https://github.com/fmhy/edit';
 const SOURCE_NAME = 'fmhy/edit';
+/* Copies of fmhy.net, all working when checked on 2026-12-12. Full list: fmhy.net/other/backups */
+const MIRRORS = [
+  ['Official', [['fmhy.net', 'https://fmhy.net/', 'main site'], ['fmhyclone.pages.dev', 'https://fmhyclone.pages.dev/'], ['fmhy.pages.dev', 'https://fmhy.pages.dev/'], ['github.com/fmhy/edit', 'https://github.com/fmhy/edit', 'source']]],
+  ['Backup copies', [['x.fmhy.bid', 'https://x.fmhy.bid/', 'new style'], ['retrofmhy.pages.dev', 'https://retrofmhy.pages.dev/', 'retro style'], ['fmhy.samidy.com', 'https://fmhy.samidy.com/'],
+    ['fmhy.jbugel.xyz', 'https://fmhy.jbugel.xyz/'], ['fmhy.hoffnungfuerdiezukunft.net', 'https://fmhy.hoffnungfuerdiezukunft.net/'], ['fmhy.ou0.cc', 'https://fmhy.ou0.cc/'],
+    ['fmhy.jvbf.dev', 'https://fmhy.jvbf.dev/'], ['a-fmhy.pages.dev', 'https://a-fmhy.pages.dev/'], ['fmhy.artistgrid.cx', 'https://fmhy.artistgrid.cx/'], ['fmhy.flax.rip', 'https://fmhy.flax.rip/'],
+    ['fmhy.axinstagram.com', 'https://fmhy.axinstagram.com/'], ['fmhy.axintsagram.com', 'https://fmhy.axintsagram.com/'], ['fmhy.axinstagram.world', 'https://fmhy.axinstagram.world/']]],
+  ['Safe for work', [['fmhy.vencat.dev', 'https://fmhy.vencat.dev/', 'no NSFW page'], ['fmhy.xyz', 'https://fmhy.xyz/', 'no NSFW page']]],
+  ['Other backups', [['Reddit wiki', 'https://www.reddit.com/r/FREEMEDIAHECKYEAH/wiki/index'], ['GitHub wiki', 'https://github.com/fmhy/FMHY/wiki'], ['Rentry', 'https://rentry.org/FMHY']]]
+];
 const CACHE_NAME = 'mylinks-lists-v2';
 
 const SHELVES = [
@@ -1072,7 +1089,7 @@ function pickHtml(e, i) {
     '<a class="x" href="#/c/' + e.cat.key + '/' + e.sec.id + '" data-goto="' + e.i + '">' + esc(e.cat.label) + ' › ' + esc(e.sec.name) + '</a></div>';
 }
 function footer() {
-  return '<footer class="foot"><span>Lists load live from <a href="' + SOURCE_URL + '" target="_blank" rel="noopener noreferrer">' + SOURCE_NAME + '</a></span>' +
+  return '<footer class="foot"><span>Links scraped from <a href="https://fmhy.net/" target="_blank" rel="noopener noreferrer">fmhy.net</a>, loaded live from <a href="' + SOURCE_URL + '" target="_blank" rel="noopener noreferrer">' + SOURCE_NAME + '</a> · <a href="#/c/backups">mirrors</a></span>' +
     '<span data-synced>' + timeAgo(store.get('synced', 0)) + '</span><span>' + fmt(model ? model.total : 0) + ' links</span>' +
     (model && model.dropped ? '<span>' + fmt(model.dropped) + ' dead links hidden</span>' : '') +
     '<span>Press <kbd>?</kbd> for shortcuts</span></footer>';
@@ -1169,6 +1186,11 @@ function renderHome() {
     h += '</ul></article>';
   });
   h += '</section>';
+  h += '<section class="block" id="mirrors"><div class="block-h"><h2>Mirrors of fmhy.net</h2><span class="meta">every link here is scraped from fmhy.net; if it is down or blocked, these copies have the same lists</span><span class="sp"></span>' +
+    '<a class="btn sm ghost" href="#/c/backups">Full list →</a></div><div class="mirrors">' +
+    MIRRORS.map(([g, list]) => '<div class="mg"><h3>' + esc(g) + '</h3><ul>' + list.map(([n, u, note]) =>
+      '<li><a href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(n) + '</a>' + (note ? '<span>' + esc(note) + '</span>' : '') + '</li>').join('') + '</ul></div>').join('') +
+    '</div></section>';
   h += '<section class="block" id="picksBlock"><div class="block-h"><h2>Starred picks</h2><span class="meta">12 of ' + fmt(m.stars) + ', at random</span><span class="sp"></span>' +
     '<button class="btn sm" type="button" data-cmd="shuffle">' + icon('shuffle') + 'Shuffle</button></div><div class="picks" id="picks">' + randomStarred(12).map((e, i) => pickHtml(e, i)).join('') + '</div></section>';
   h += footer();
