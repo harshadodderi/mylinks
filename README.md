@@ -58,6 +58,17 @@ section loads it live.
 - **Dead links hidden**: links that failed two checks in a row are left out.
 - Search, pins, a map of every link, and light and dark themes.
 
+## Run it locally
+
+The page needs to be served over http (browsers block its live lists when it is opened
+straight from disk). From this folder:
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Then open <http://127.0.0.1:8765/>. Press Ctrl+C in the terminal to stop it.
+
 ## Keeping it up to date
 
 ```bash
