@@ -5,7 +5,8 @@ A personal index of free tools, media and software, sorted by what you want to d
 ## Where the links come from
 
 Every link on this page is scraped from **[FMHY](https://fmhy.net/)** (fmhy.net), using the
-lists in its public source repository, [fmhy/edit](https://github.com/fmhy/edit).
+lists in its public source repository, [fmhy/edit](https://github.com/fmhy/edit). FMHY's
+GitHub organization, with all its projects, is at [github.com/fmhy](https://github.com/fmhy).
 The page reads those lists live each time it opens, so it stays in step with FMHY.
 All credit for finding and curating the links goes to the FMHY team and contributors.
 
