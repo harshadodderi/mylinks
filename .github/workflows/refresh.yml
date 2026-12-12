@@ -1,0 +1,27 @@
+name: Refresh link data
+
+on:
+  schedule:
+    - cron: '17 3 * * 1'   # Mondays, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check links and collect new ones
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/refresh.py
+      - name: Commit if changed
+        run: |
+          git diff --quiet index.html && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -am 'Refresh dead and new link data'
+          git push
