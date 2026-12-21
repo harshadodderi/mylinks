@@ -195,6 +195,37 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 2px; box-s
 .mg a { font-weight: 550; overflow-wrap: anywhere; }
 .mg a:hover { color: var(--accent-text); }
 .mg li span { font: 11px var(--f-mono); color: var(--faint); }
+.hub { margin: 4px 0 34px; padding: 22px 22px 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
+.hub-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.hub-h { margin: 0; font: 500 11.5px/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--accent-text); }
+.hub-top p { margin: 0; color: var(--muted); font-size: 14px; }
+.hub-k { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 24px 0 10px; font: 500 10.5px/1.4 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hub-k span { color: var(--faint); letter-spacing: .04em; text-transform: none; }
+.hub-k a { margin-left: auto; display: inline-flex; gap: 6px; align-items: center; color: var(--ink-2); text-transform: none; letter-spacing: 0; font-size: 12px; }
+.hub-k a:hover { color: var(--accent-text); }
+.hub-map { display: flex; flex-wrap: wrap; gap: 4px; }
+.hub-map a { flex: var(--g) 1 var(--w); min-height: 64px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 8px 10px; border-radius: 4px; outline: 1px solid transparent; outline-offset: -1px;
+  background: color-mix(in srgb, var(--accent) var(--a), var(--panel)); color: var(--ink); transition: outline-color .15s, transform .15s var(--ease); }
+.hub-map a:hover { outline-color: var(--accent); transform: translateY(-1px); }
+.hub-map b { font-weight: 550; font-size: 13px; line-height: 1.2; }
+.hub-map span { font: 11px var(--f-mono); color: var(--ink-2); }
+.hub-legend { margin: 8px 0 0; font: 11px var(--f-mono); color: var(--faint); }
+.hub-secs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 16px 26px; }
+.hs-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line-2); font-weight: 600; }
+.hs-h small { font: 11px var(--f-mono); color: var(--faint); white-space: nowrap; }
+.hs-h:hover { color: var(--accent-text); }
+.hs ul { list-style: none; margin: 6px 0 0; padding: 0; }
+.hs li { padding: 3px 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.hs li a { color: var(--ink-2); }
+.hs li a:hover { color: var(--accent-text); }
+.hs-st { color: var(--accent-text); margin-right: 5px; font-size: 11px; }
+@media (max-width: 640px) {
+  .hub { padding: 16px; margin-inline: -4px; }
+  .hub-map a { min-height: 50px; flex-basis: calc(var(--w) * .42); padding: 7px 8px; }
+  .hub-map b { font-size: 12px; }
+  .hub .picks { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 80%; gap: 0 18px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: 6px; }
+  .hub .pick { scroll-snap-align: start; }
+}
 .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 0 30px; }
 .pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 10px; padding: 13px 0 14px; border-top: 1px solid var(--line); }
 .pick.enter { animation: rise .7s var(--ease-out) both; animation-delay: calc(var(--i) * 35ms); }
@@ -1276,6 +1307,35 @@ function countText(cat, vw) {
   const total = cat.warn ? cat.warnCount : cat.count, unit = cat.warn ? ' warnings' : ' links';
   return filtered ? fmt(vw.shown) + ' of ' + fmt(total) + ' shown' : fmt(total) + unit;
 }
+/* A hub at the top of some shelves: best-rated picks, a map of its sections, quick jumps */
+const HUB = { video: 'Streaming hub' };
+function hubHtml(cat) {
+  const secs = [];
+  for (const g of cat.groups) for (const s of g.sections) {
+    const live = s.entries.filter(e => !e.ref);
+    if (!live.length) continue;
+    const stars = live.filter(e => e.star);
+    secs.push({ s, n: live.length, stars, top: (stars.length ? stars : live).slice(0, 3) });
+  }
+  if (!secs.length) return '';
+  const ranked = secs.filter(x => x.stars.length).sort((a, b) => b.stars.length - a.stars.length);
+  const picks = [], seen = new Set();
+  for (let r = 0; r < 4 && picks.length < 12; r++) for (const x of ranked) {
+    const e = x.stars[r];
+    if (e && !seen.has(e.url) && picks.length < 12) { seen.add(e.url); picks.push(e); }
+  }
+  const go = x => '#/c/' + cat.key + '/' + x.s.id;
+  let h = '<section class="hub" aria-labelledby="hub-h"><div class="hub-top"><h2 id="hub-h" class="hub-h">' + esc(HUB[cat.key]) + '</h2>' +
+    '<p>The best-rated sites first, then every section at a glance.</p></div>';
+  if (picks.length) h += '<h3 class="hub-k">Top picks <span>★ starred by FMHY, the best of each section</span></h3><div class="picks">' + picks.map(e => pickHtml(e)).join('') + '</div>';
+  h += '<h3 class="hub-k">Map <span>tile size = links, colour = share starred</span><a href="#/map/c/' + cat.key + '">' + icon('map') + 'Open the full map</a></h3><nav class="hub-map" aria-label="Map of ' + esc(cat.label) + ' sections">' +
+    secs.slice().sort((a, b) => b.n - a.n).map(x => '<a href="' + go(x) + '" style="--g:' + x.n + ';--w:' + Math.round(80 + Math.sqrt(x.n) * 22) + 'px;--a:' + Math.round(8 + 52 * x.stars.length / x.n) + '%" title="' + esc(x.s.name) + ': ' + x.n + ' links, ' + x.stars.length + ' starred">' +
+      '<b>' + esc(x.s.name) + '</b><span>' + x.n + (x.stars.length ? ' · ★' + x.stars.length : '') + '</span></a>').join('') + '</nav>';
+  h += '<h3 class="hub-k">Jump to a section <span>with its top rated sites</span></h3><div class="hub-secs">' +
+    secs.map(x => '<div class="hs"><a class="hs-h" href="' + go(x) + '"><span>' + esc(x.s.name) + '</span><small>' + x.n + ' →</small></a><ul>' +
+      x.top.map(e => '<li>' + (e.star ? '<span class="hs-st" aria-label="starred">★</span>' : '') + aLink(e.url, esc(e.name)) + '</li>').join('') + '</ul></div>').join('') + '</div></section>';
+  return h;
+}
 function renderCategory(cat) {
   const q = catQuery.get(cat.key) || '';
   const terms = tokens(q);
@@ -1288,6 +1348,7 @@ function renderCategory(cat) {
       ? '<p class="cat-stats"><span><b>' + fmt(cat.warnCount) + '</b> sites and apps to avoid</span><span><b>' + fmt(cat.secCount) + '</b> sections</span><span>names only, nothing here is a link to the bad site</span></p></header>'
       : '<p class="cat-stats"><span><b>' + fmt(cat.count) + '</b> links</span><span><b>' + fmt(cat.secCount) + '</b> sections</span><span><b>' + fmt(cat.stars) + '</b> starred</span>' +
         '<a href="#/map/c/' + cat.key + '">' + icon('map') + 'See it on the map</a></p></header>');
+  if (HUB[cat.key] && cat.loaded) h += hubHtml(cat);
   h += '<div class="toolbar" id="toolbar"><label class="field">' + icon('search') + '<span class="sr">Filter ' + esc(cat.label) + '</span><input id="catQ" type="search" value="' + esc(q) + '" placeholder="Filter ' + (cat.warn ? fmt(cat.warnCount) + ' warnings' : fmt(cat.count) + ' links') + '  (f)" autocomplete="off" spellcheck="false"></label>' +
     (cat.warn ? '' : '<div class="seg" id="sortSeg" role="group" aria-label="Sort">' + [['rec', 'Best first'], ['az', 'A–Z'], ['src', 'As listed']].map(([v, l]) => '<button type="button" data-sort="' + v + '" aria-pressed="' + (prefs.sort === v) + '">' + l + '</button>').join('') + '<span class="thumb" aria-hidden="true"></span></div>' +
     '<button class="tgl" type="button" data-pref="starOnly" aria-pressed="' + !!prefs.starOnly + '" title="Starred only (s)"><span class="box" aria-hidden="true"></span>Starred</button>' +
@@ -1337,7 +1398,22 @@ function setTocOn(id) {
 function scrollToSec(id, smooth) {
   const el = document.getElementById('s-' + id);
   if (!el) return;
-  el.scrollIntoView({ block: 'start', behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+  /* sections lay out lazily (content-visibility), so a long jump moves its own target: jump far ones
+     instantly, then snap again once layout and any smooth scroll have settled */
+  const far = Math.abs(el.getBoundingClientRect().top) > innerHeight * 1.5;
+  const snap = () => {
+    let last = NaN, same = 0, n = 0;
+    const step = () => {
+      el.scrollIntoView({ block: 'start', behavior: 'auto' });
+      const y = Math.round(el.getBoundingClientRect().top);
+      same = y === last ? same + 1 : 0; last = y;
+      if (same < 3 && ++n < 40) requestAnimationFrame(step);
+    };
+    step();
+  };
+  el.scrollIntoView({ block: 'start', behavior: smooth && !far && !reduceMotion ? 'smooth' : 'auto' });
+  if (!smooth || far) requestAnimationFrame(snap);
+  else { let done = false; const fin = () => { if (!done) { done = true; snap(); } }; window.addEventListener('scrollend', fin, { once: true }); setTimeout(fin, 900); }
   setTocOn(id);
 }
 function applyPendingFocus() {

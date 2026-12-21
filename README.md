@@ -56,6 +56,8 @@ section loads it live.
 ## What this page adds
 
 - **New** tab: links FMHY added in the last 45 days, plus anything new since your last visit.
+- **Streaming hub** at the top of Streaming: FMHY's best-rated picks, a map of every
+  streaming section (tile size = links, colour = share starred) and quick jumps to each one.
 - **Sites to avoid**: FMHY's list of fake and malware sites, shown as names only.
 - **FMHY mirrors**: backup copies of FMHY.
 - **Dead links hidden**: links that failed two checks in a row are left out.
