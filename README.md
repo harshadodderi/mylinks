@@ -2,6 +2,8 @@
 
 A personal index of free tools, media and software, sorted by what you want to do.
 
+**Live site: <https://harshadodderi.github.io/mylinks/>**
+
 ## Where the links come from
 
 Every link on this page is scraped from **[FMHY](https://fmhy.net/)** (fmhy.net), using the
